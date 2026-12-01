@@ -38,6 +38,7 @@ class NotesActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        Ui.load(this)
         title = "ארכיון"
 
         val root = LinearLayout(this).apply {
@@ -101,6 +102,13 @@ class NotesActivity : Activity() {
         sendBtn.text = "שליחה אוטומטית בווטסאפ"
         Ui.button(sendBtn, Ui.WHITE, 14f, 44, 0)
         root.addView(sendBtn, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+
+        val modeBtn = Button(this).apply { setOnClickListener { Ui.toggle(this@NotesActivity); recreate() } }
+        modeBtn.text = if (Ui.dark) "מצב בהיר" else "מצב כהה"
+        Ui.button(modeBtn, Ui.WHITE, 14f, 44, 0)
+        root.addView(modeBtn, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
 

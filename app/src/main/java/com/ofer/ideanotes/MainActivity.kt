@@ -64,6 +64,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+        Ui.load(this)
         Ui.glassWindow(this)
 
         val root = LinearLayout(this).apply {
@@ -124,6 +125,15 @@ class MainActivity : Activity() {
             ).apply { setMargins(dp(4), dp(4), dp(4), dp(6)) })
         }
 
+        val modeBtn = TextView(this).apply {
+            text = if (Ui.dark) "◐ מצב בהיר" else "◑ מצב כהה"
+            textSize = 12f
+            setOnClickListener { Ui.toggle(this@MainActivity); recreate() }
+        }
+        Ui.chip(modeBtn, false, 12, 5)
+        root.addView(modeBtn, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+        ).apply { setMargins(dp(4), dp(0), dp(4), dp(2)); gravity = Gravity.END })
         root.addView(chipGrid)
         root.addView(input, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -134,7 +144,7 @@ class MainActivity : Activity() {
         Ui.card(input, Ui.WHITE, 18, 5, 16)
         input.textSize = 18f
         input.setTextColor(Ui.INK)
-        input.setHintTextColor(android.graphics.Color.argb(150, 242, 240, 250))
+        input.setHintTextColor(android.graphics.Color.argb(150, android.graphics.Color.red(Ui.INK), android.graphics.Color.green(Ui.INK), android.graphics.Color.blue(Ui.INK)))
         if (Build.VERSION.SDK_INT >= 29) try {
             input.textCursorDrawable = android.graphics.drawable.GradientDrawable().apply {
                 setColor(Ui.INK); setSize(dp(2), dp(24))
