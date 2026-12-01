@@ -42,7 +42,7 @@ class NotesActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Ui.CREAM)
+            background = Ui.pageBackground()
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
 

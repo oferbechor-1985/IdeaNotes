@@ -64,10 +64,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        window.setBackgroundDrawable(android.graphics.drawable.GradientDrawable().apply {
-            setColor(Ui.CREAM)
-            cornerRadius = dp(24).toFloat()
-        })
+        Ui.glassWindow(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
