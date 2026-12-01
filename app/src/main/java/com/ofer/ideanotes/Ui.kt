@@ -47,7 +47,7 @@ object Ui {
         MINT -> intArrayOf(Color.parseColor("#A594FA"), Color.parseColor("#5E4CD6")) to Color.parseColor("#5846C8")
         SKY -> intArrayOf(Color.parseColor("#9DF3E0"), Color.parseColor("#4FC9C8")) to Color.parseColor("#288C96")
         MINT_L -> intArrayOf(argb(120, "#BEFAEE"), argb(45, "#96E1D7")) to Color.parseColor("#287878")
-        else -> intArrayOf(argb(95, "#FFFFFF"), argb(22, "#FFFFFF")) to Color.parseColor("#463C78")
+        else -> intArrayOf(argb(70, "#FFFFFF"), argb(14, "#FFFFFF")) to Color.parseColor("#463C78")
     }
 
     /** זכוכית: צל רך מתחת (שכבות שקופות), מילוי בגרדיאנט אנכי ומסגרת לבנה. */
@@ -122,7 +122,7 @@ object Ui {
     fun glassWindow(a: Activity) {
         val w = a.window
         val blur = blurOn(a)
-        val alpha = if (blur) 38 else 242
+        val alpha = if (blur) 0 else 242
         w.setBackgroundDrawable(GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(argb(alpha, "#CFC6EE"), argb(alpha, "#F2DAD6"), argb(alpha, "#CBE8E8"))
