@@ -125,15 +125,17 @@ class MainActivity : Activity() {
             ).apply { setMargins(dp(4), dp(4), dp(4), dp(6)) })
         }
 
+        // מתג מצב: כפתור עגול קטן, שמש (מעבר לבהיר) או ירח (מעבר לכהה)
         val modeBtn = TextView(this).apply {
-            text = if (Ui.dark) "◐ מצב בהיר" else "◑ מצב כהה"
-            textSize = 12f
+            text = if (Ui.dark) "\u2600\uFE0E" else "\u263E"
+            textSize = 17f
+            contentDescription = if (Ui.dark) "מצב בהיר" else "מצב כהה"
             setOnClickListener { Ui.toggle(this@MainActivity); recreate() }
         }
-        Ui.chip(modeBtn, false, 12, 5)
-        root.addView(modeBtn, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).apply { setMargins(dp(4), dp(0), dp(4), dp(2)); gravity = Gravity.END })
+        Ui.chip(modeBtn, false, 0, 0)
+        root.addView(modeBtn, LinearLayout.LayoutParams(dp(42), dp(42)).apply {
+            setMargins(dp(4), dp(0), dp(4), dp(2)); gravity = Gravity.END
+        })
         root.addView(chipGrid)
         root.addView(input, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -141,7 +143,7 @@ class MainActivity : Activity() {
         root.addView(preview, LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { setMargins(dp(4), dp(0), dp(4), dp(8)) })
-        Ui.card(input, Ui.WHITE, 18, 5, 16)
+        Ui.card(input, Ui.FIELD, 18, 5, 16)
         input.textSize = 18f
         input.setTextColor(Ui.INK)
         input.setHintTextColor(android.graphics.Color.argb(150, android.graphics.Color.red(Ui.INK), android.graphics.Color.green(Ui.INK), android.graphics.Color.blue(Ui.INK)))

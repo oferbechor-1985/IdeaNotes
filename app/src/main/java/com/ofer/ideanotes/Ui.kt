@@ -47,6 +47,7 @@ object Ui {
     val MINT_L = Color.parseColor("#D3F4E5")    // תצוגה מקדימה: זכוכית טורקיז
     val CREAM: Int get() = if (dark) Color.parseColor("#17132B") else Color.parseColor("#E4DDEF")
     val SUN = Color.parseColor("#FFD45C")
+    val FIELD = Color.parseColor("#E1E1E2")     // שדה כתיבה: זכוכית כהה בהירה יותר מהכפתורים
 
     private const val BLUR_RADIUS = 10
 
@@ -62,6 +63,8 @@ object Ui {
         SKY -> intArrayOf(Color.parseColor("#8FF0DA"), Color.parseColor("#38B8B6")) to Color.parseColor("#1E8C96")
         MINT_L -> if (dark) intArrayOf(argb(80, "#5EE0D0"), argb(30, "#5EE0D0")) to Color.BLACK
             else intArrayOf(argb(120, "#BEFAEE"), argb(45, "#96E1D7")) to Color.parseColor("#287878")
+        FIELD -> if (dark) intArrayOf(argb(75, "#6A5FA8"), argb(120, "#221E40")) to Color.BLACK
+            else intArrayOf(argb(70, "#FFFFFF"), argb(14, "#FFFFFF")) to Color.parseColor("#463C78")
         else -> if (dark) intArrayOf(argb(150, "#282440"), argb(205, "#0C0A16")) to Color.BLACK
             else intArrayOf(argb(70, "#FFFFFF"), argb(14, "#FFFFFF")) to Color.parseColor("#463C78")
     }
@@ -161,7 +164,7 @@ object Ui {
         // זוהר צבעוני בתחתית, כמו שבירת אור בקצה הזכוכית
         val glow = GradientDrawable(
             GradientDrawable.Orientation.BOTTOM_TOP,
-            intArrayOf(argb(if (dark) 130 else 120, "#8C78FF"), argb(if (dark) 55 else 50, "#50E1D7"), Color.TRANSPARENT)
+            intArrayOf(argb(if (dark) 215 else 120, "#8C78FF"), argb(if (dark) 110 else 50, "#50E1D7"), Color.TRANSPARENT)
         ).apply { cornerRadius = r }
         w.setBackgroundDrawable(LayerDrawable(arrayOf<Drawable>(base, sheen, glow)))
         if (blur) try {
