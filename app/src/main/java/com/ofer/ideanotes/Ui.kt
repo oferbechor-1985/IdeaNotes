@@ -34,7 +34,7 @@ object Ui {
     val CREAM = Color.parseColor("#E4DDEF")     // רקע מלא (מסכים רגילים / חלון בלי טשטוש)
     val SUN = Color.parseColor("#FFD45C")
 
-    private const val BLUR_RADIUS = 36
+    private const val BLUR_RADIUS = 10
 
     fun dp(c: Context, v: Int) = (v * c.resources.displayMetrics.density).toInt()
 
@@ -133,7 +133,7 @@ object Ui {
         if (blur) try {
             w.setBackgroundBlurRadius(dp(a, BLUR_RADIUS))
             w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
-            w.attributes = w.attributes.apply { blurBehindRadius = dp(a, 14) }
+            w.attributes = w.attributes.apply { blurBehindRadius = dp(a, 4) }
         } catch (e: Throwable) { }
         w.setDimAmount(if (blur) 0f else 0.12f)
     }
