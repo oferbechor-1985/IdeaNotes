@@ -133,6 +133,13 @@ class MainActivity : Activity() {
         ).apply { setMargins(dp(4), dp(0), dp(4), dp(8)) })
         Ui.card(input, Ui.WHITE, 18, 5, 16)
         input.textSize = 18f
+        input.setTextColor(Ui.INK)
+        input.setHintTextColor(android.graphics.Color.argb(150, 242, 240, 250))
+        if (Build.VERSION.SDK_INT >= 29) try {
+            input.textCursorDrawable = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Ui.INK); setSize(dp(2), dp(24))
+            }
+        } catch (e: Throwable) { }
         Ui.card(preview, Ui.MINT_L, 14, 0, 12)
         select(kinds[0])
         input.addTextChangedListener(object : TextWatcher {

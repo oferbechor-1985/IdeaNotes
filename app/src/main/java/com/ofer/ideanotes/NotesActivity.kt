@@ -192,7 +192,13 @@ class NotesActivity : Activity() {
     private fun applyFilter() {
         val f = filter
         shown = if (f == null) all else all.filter { it.type == f }
-        list.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1, shown.map { it.summary() })
+        list.adapter = object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, shown.map { it.summary() }) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val v = super.getView(position, convertView, parent)
+                (v as? TextView)?.setTextColor(Ui.INK)
+                return v
+            }
+        }
 
         for ((type, b) in filterButtons) Ui.chip(b, type == f, 4, 8)
 
