@@ -46,8 +46,8 @@ object Ui {
     private fun tint(fill: Int): Pair<IntArray, Int> = when (fill) {
         MINT -> intArrayOf(Color.parseColor("#A594FA"), Color.parseColor("#5E4CD6")) to Color.parseColor("#5846C8")
         SKY -> intArrayOf(Color.parseColor("#9DF3E0"), Color.parseColor("#4FC9C8")) to Color.parseColor("#288C96")
-        MINT_L -> intArrayOf(argb(200, "#BEFAEE"), argb(110, "#96E1D7")) to Color.parseColor("#287878")
-        else -> intArrayOf(argb(165, "#FFFFFF"), argb(70, "#FFFFFF")) to Color.parseColor("#463C78")
+        MINT_L -> intArrayOf(argb(120, "#BEFAEE"), argb(45, "#96E1D7")) to Color.parseColor("#287878")
+        else -> intArrayOf(argb(95, "#FFFFFF"), argb(22, "#FFFFFF")) to Color.parseColor("#463C78")
     }
 
     /** זכוכית: צל רך מתחת (שכבות שקופות), מילוי בגרדיאנט אנכי ומסגרת לבנה. */
@@ -122,20 +122,20 @@ object Ui {
     fun glassWindow(a: Activity) {
         val w = a.window
         val blur = blurOn(a)
-        val alpha = if (blur) 150 else 242
+        val alpha = if (blur) 38 else 242
         w.setBackgroundDrawable(GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(argb(alpha, "#CFC6EE"), argb(alpha, "#F2DAD6"), argb(alpha, "#CBE8E8"))
         ).apply {
             cornerRadius = dp(a, 32).toFloat()
-            setStroke(dp(a, 1) + 1, Color.argb(230, 255, 255, 255))
+            setStroke(dp(a, 1) + 1, Color.argb(if (blur) 200 else 230, 255, 255, 255))
         })
         if (blur) try {
             w.setBackgroundBlurRadius(dp(a, BLUR_RADIUS))
             w.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             w.attributes = w.attributes.apply { blurBehindRadius = dp(a, 14) }
         } catch (e: Throwable) { }
-        w.setDimAmount(0.12f)
+        w.setDimAmount(if (blur) 0f else 0.12f)
     }
 
     /** רקע מסך מלא (ארכיון) באותה פלטה. */
