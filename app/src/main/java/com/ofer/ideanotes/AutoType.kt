@@ -12,6 +12,9 @@ object AutoType {
     /** הודעה בווטסאפ לאיש קשר: גם לא נשמרת כהערה. */
     const val TYPE_MESSAGE = "message"
 
+    /** ניווט בוויז: גם לא נשמר, רק פותח את ויז על היעד. */
+    const val TYPE_NAVIGATE = "navigate"
+
     data class Detected(val type: String, val rest: String)
 
     private val saveCmd = Regex("^(.*?)(?:^|[\\s,.\\-])(?:שמור|תשמור|לשמור)[\\s.!]*$", RegexOption.DOT_MATCHES_ALL)
@@ -29,7 +32,9 @@ object AutoType {
         "התראה" to Store.TYPE_ALARM,
         "שיפור" to Store.TYPE_FEEDBACK,
         "חיפוש" to TYPE_SEARCH,
-        "הודעה" to TYPE_MESSAGE
+        "הודעה" to TYPE_MESSAGE,
+        "ניווט" to TYPE_NAVIGATE,
+        "נווט" to TYPE_NAVIGATE
     )
 
     // אחרי המילה חייב לבוא מפריד (פסיק, נקודתיים, מקף, רווח) או סוף הטקסט

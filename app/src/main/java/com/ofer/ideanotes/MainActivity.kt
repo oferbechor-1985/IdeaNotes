@@ -97,7 +97,8 @@ class MainActivity : Activity() {
             Triple(Store.TYPE_ALARM, "התראה", "למשל: כל יום ב-9 בבוקר לקחת תרופה / מחר ב-8 להתקשר לרופא"),
             Triple(Store.TYPE_FEEDBACK, "שיפור", "מה לתקן או לשפר באפליקציה?"),
             Triple(AutoType.TYPE_SEARCH, "חיפוש", "מה לחפש בגוגל? (לא נשמר)"),
-            Triple(AutoType.TYPE_MESSAGE, "הודעה", "הודעה בווטסאפ: לאמא, תבואי בשלוש")
+            Triple(AutoType.TYPE_MESSAGE, "הודעה", "הודעה בווטסאפ: לאמא, תבואי בשלוש"),
+            Triple(AutoType.TYPE_NAVIGATE, "ניווט", "לאן לנווט בוויז? (לא נשמר)")
         )
         val chips = mutableListOf<Pair<TextView, String>>()
         fun select(k: Triple<String, String, String>) {
@@ -211,7 +212,7 @@ class MainActivity : Activity() {
         val (t, raw) = effective()
         val auto = type == Store.TYPE_NOTE && t != Store.TYPE_NOTE
         val fb = if (auto) " (תישמר כהערה רגילה)" else ""
-        if (t != Store.TYPE_EXPENSE && t != Store.TYPE_EVENT && t != Store.TYPE_ALARM && !(auto && t == Store.TYPE_FEEDBACK) && t != AutoType.TYPE_SEARCH && t != AutoType.TYPE_MESSAGE) {
+        if (t != Store.TYPE_EXPENSE && t != Store.TYPE_EVENT && t != Store.TYPE_ALARM && !(auto && t == Store.TYPE_FEEDBACK) && t != AutoType.TYPE_SEARCH && t != AutoType.TYPE_MESSAGE && t != AutoType.TYPE_NAVIGATE) {
             preview.visibility = View.GONE
             return
         }
@@ -230,6 +231,14 @@ class MainActivity : Activity() {
                         "  ·  " + r.body.take(50) + (if (AutoSend.enabled(this)) "  ·  ⚡ יישלח אוטומטית" else "")
                 }
             }
+            return
+        }
+        if (t == AutoType.TYPE_NAVIGATE) {
+            if (raw.isBlank() && !auto) {
+                preview.visibility = View.GONE
+                return
+            }
+            preview.text = if (raw.isBlank()) "⚠ כתוב לאן לנווט אחרי המילה$fb" else "🚗 ניווט בוויז  ·  " + raw.take(60)
             return
         }
         if (t == AutoType.TYPE_SEARCH) {
@@ -546,6 +555,23 @@ class MainActivity : Activity() {
         finish() // לא נשמר, וגם הקלטה שלא נשמרה נמחקת ב-onDestroy
     }
 
+    // ---------- ניווט בוויז (לא נשמר) ----------
+
+    private fun navigate(place: String) {
+        val q = android.net.Uri.encode(place.trim().removePrefix("אל ").removePrefix("ל-").trim())
+        val tries = listOf("waze://?q=$q&navigate=yes", "https://waze.com/ul?q=$q&navigate=yes")
+        for (u in tries) {
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(u)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish() // לא נשמר, וגם הקלטה שלא נשמרה נמחקת ב-onDestroy
+                return
+            } catch (e: ActivityNotFoundException) {
+                // ננסה את הבא
+            }
+        }
+        Toast.makeText(this, "ויז לא מותקן", Toast.LENGTH_LONG).show()
+    }
+
     // ---------- התראה בשעון המעורר ----------
 
     private fun saveAlarm(text: String) {
@@ -655,6 +681,14 @@ class MainActivity : Activity() {
         }
         if (type == AutoType.TYPE_MESSAGE) {
             sendMessage(text, this.type == Store.TYPE_NOTE)
+            return
+        }
+        if (type == AutoType.TYPE_NAVIGATE) {
+            if (text.isEmpty()) {
+                Toast.makeText(this, "כתוב לאן לנווט", Toast.LENGTH_SHORT).show()
+                return
+            }
+            navigate(text)
             return
         }
         if (type == AutoType.TYPE_SEARCH) {
