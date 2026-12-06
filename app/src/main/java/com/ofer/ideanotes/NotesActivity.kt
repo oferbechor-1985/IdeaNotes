@@ -57,7 +57,7 @@ class NotesActivity : Activity() {
             Store.TYPE_EVENT to "אירועים",
             Store.TYPE_ALARM to "התראות",
             Store.TYPE_FEEDBACK to "שיפורים"
-        )
+        ).filter { !(BuildConfig.SHARE && it.first == Store.TYPE_FEEDBACK) }
         for ((type, label) in options) {
             val b = Button(this).apply {
                 text = label
@@ -105,6 +105,15 @@ class NotesActivity : Activity() {
             ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
         ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
 
+        if (BuildConfig.SHARE) {
+            val backupBtn = Button(this).apply { setOnClickListener { showBackup() } }
+            backupBtn.text = if (Backup.enabled(this)) "גיבוי לתיקייה: פעיל ✓" else "גיבוי הערות לתיקייה"
+            Ui.button(backupBtn, Ui.WHITE, 14f, 44, 0)
+            root.addView(backupBtn, LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        }
+
         val modeBtn = Button(this).apply { setOnClickListener { Ui.toggle(this@NotesActivity); recreate() } }
         modeBtn.text = if (Ui.dark) "מצב בהיר" else "מצב כהה"
         Ui.button(modeBtn, Ui.WHITE, 14f, 44, 0)
@@ -128,9 +137,46 @@ class NotesActivity : Activity() {
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_BACKUP_DIR) {
+            if (resultCode == RESULT_OK && data?.data != null) {
+                val ok = Backup.setFolder(this, data.data!!)
+                Toast.makeText(this, if (ok) "הגיבוי הופעל, ההערות נשמרות גם בתיקייה" else "לא ניתן לשמור בתיקייה הזאת", Toast.LENGTH_LONG).show()
+                recreate()
+            }
+            return
+        }
         if (requestCode == 10) {
             if (resultCode == RESULT_OK) reload() else finish()
         }
+    }
+
+    private val REQ_BACKUP_DIR = 31
+
+    /** גיבוי ההערות לתיקייה שהמשתמש בוחר במכשיר (גרסת הפצה). */
+    private fun showBackup() {
+        val b = AlertDialog.Builder(this).setTitle("גיבוי הערות לתיקייה")
+        if (Backup.enabled(this)) {
+            b.setMessage("כל הערה חדשה נשמרת גם בתיקייה שבחרת (כולל הקלטות וטבלת ההוצאות). מחיקת הערה מהאפליקציה לא מוחקת אותה מהתיקייה.")
+            b.setPositiveButton("גבה עכשיו") { _, _ ->
+                Backup.sync(this)
+                Toast.makeText(this, "מגבה…", Toast.LENGTH_SHORT).show()
+            }
+            b.setNeutralButton("בחר תיקייה אחרת") { _, _ -> pickBackupFolder() }
+            b.setNegativeButton("כבה גיבוי") { _, _ -> Backup.disable(this); recreate() }
+        } else {
+            b.setMessage("בחר תיקייה במכשיר (או בכרטיס זיכרון / ענן). ההערות יישמרו בה אוטומטית, כך שאפשר לראות אותן בכל אפליקציית קבצים.")
+            b.setPositiveButton("בחר תיקייה") { _, _ -> pickBackupFolder() }
+            b.setNegativeButton("ביטול", null)
+        }
+        b.show()
+    }
+
+    private fun pickBackupFolder() {
+        @Suppress("DEPRECATION")
+        startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).addFlags(
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION or
+                Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION
+        ), REQ_BACKUP_DIR)
     }
 
     /** מצב השליחה האוטומטית בווטסאפ + איך מפעילים (שירות נגישות). */

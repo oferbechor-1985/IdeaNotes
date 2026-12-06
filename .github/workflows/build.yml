@@ -37,14 +37,21 @@ jobs:
       - name: Build signed release APK
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: gradle assembleRelease -PappVersionCode=${{ github.run_number }} --no-daemon
+        run: gradle assemblePersonalRelease assembleShareRelease -PappVersionCode=${{ github.run_number }} --no-daemon
 
-      - name: Publish GitHub Release
+      - name: Publish GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/release/app-release.apk IdeaNotes.apk
           git log -1 --pretty=%s > notes.txt
+          # גרסה להפצה: לא מסומנת כ"אחרונה", כדי שהעדכון האוטומטי של הגרסה האישית לא יראה אותה
+          cp app/build/outputs/apk/share/release/app-share-release.apk IdeaNotes-share.apk
+          gh release create "share-${{ github.run_number }}" IdeaNotes-share.apk \
+            --latest=false \
+            --title "גרסה להפצה ${{ github.run_number }}" \
+            --notes-file notes.txt
+          # הגרסה האישית (נוצרת אחרונה, לכן היא ה-latest)
+          cp app/build/outputs/apk/personal/release/app-personal-release.apk IdeaNotes.apk
           gh release create "build-${{ github.run_number }}" IdeaNotes.apk \
             --title "גרסה ${{ github.run_number }}" \
             --notes-file notes.txt

@@ -20,6 +20,21 @@ android {
         versionName = "1.$appVersionCode"
     }
 
+    buildFeatures { buildConfig = true }
+
+    // personal = הגרסה של עופר (שליחת הערות לריפו הפרטי); share = גרסה להפצה (בלי שליחה, עם גיבוי לתיקייה)
+    flavorDimensions += "dist"
+    productFlavors {
+        create("personal") {
+            dimension = "dist"
+            buildConfigField("boolean", "SHARE", "false")
+        }
+        create("share") {
+            dimension = "dist"
+            buildConfigField("boolean", "SHARE", "true")
+        }
+    }
+
     signingConfigs {
         create("release") {
             if (keystorePath != null) {

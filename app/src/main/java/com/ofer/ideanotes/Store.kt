@@ -113,7 +113,7 @@ object Store {
             if (event.allDay) sb.append("כל היום: כן\n")
             sb.append("ביומן: ").append(if (event.inCalendar) "כן" else "לא").append('\n')
         }
-        if (type == TYPE_FEEDBACK || type == TYPE_NOTE) sb.append("נשלח: לא\n")
+        if (!BuildConfig.SHARE && (type == TYPE_FEEDBACK || type == TYPE_NOTE)) sb.append("נשלח: לא\n")
         sb.append("תגיות: ").append(tags.joinToString(", ")).append('\n')
         if (audio != null) sb.append("שמע: ").append(audio.name).append('\n')
         sb.append("---\n").append(text)

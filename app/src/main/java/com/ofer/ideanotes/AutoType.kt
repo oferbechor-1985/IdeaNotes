@@ -25,12 +25,11 @@ object AutoType {
         return m.groupValues[1].trim().trimEnd(',', '.', '-', ' ')
     }
 
-    private val words = mapOf(
+    private val words = (if (BuildConfig.SHARE) emptyMap<String, String>() else mapOf("שיפור" to Store.TYPE_FEEDBACK)) + mapOf(
         "הערה" to Store.TYPE_NOTE,
         "הוצאה" to Store.TYPE_EXPENSE,
         "אירוע" to Store.TYPE_EVENT,
         "התראה" to Store.TYPE_ALARM,
-        "שיפור" to Store.TYPE_FEEDBACK,
         "חיפוש" to TYPE_SEARCH,
         "הודעה" to TYPE_MESSAGE,
         "ניווט" to TYPE_NAVIGATE,

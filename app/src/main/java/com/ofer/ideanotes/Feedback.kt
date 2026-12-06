@@ -20,6 +20,7 @@ object Feedback {
 
     /** שולח ברקע את כל הערות השיפור הממתינות. כל כשל נבלע; ננסה שוב בפעם הבאה. */
     fun flush(context: Context) {
+        if (BuildConfig.SHARE) return // גרסת הפצה: שום דבר לא נשלח החוצה
         val c = context.applicationContext
         Thread {
             synchronized(lock) {

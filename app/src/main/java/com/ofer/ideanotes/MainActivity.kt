@@ -90,7 +90,7 @@ class MainActivity : Activity() {
         }
 
         // בורר סוג: הערה / הוצאה / שיפור לאפליקציה
-        val kinds = listOf(
+        val allKinds = listOf(
             Triple(Store.TYPE_NOTE, "הערה", "מה הרעיון?"),
             Triple(Store.TYPE_EXPENSE, "הוצאה", "למשל: 30 שקל עבור שוארמה / 10 דולר עבור קפה"),
             Triple(Store.TYPE_EVENT, "אירוע", "למשל: מחר ב-16:00 פגישה עם דנה"),
@@ -100,6 +100,8 @@ class MainActivity : Activity() {
             Triple(AutoType.TYPE_MESSAGE, "הודעה", "הודעה בווטסאפ: לאמא, תבואי בשלוש"),
             Triple(AutoType.TYPE_NAVIGATE, "ניווט", "לאן לנווט בוויז? (לא נשמר)")
         )
+        // בגרסת ההפצה אין "שיפור" (אין לאן לשלוח)
+        val kinds = if (BuildConfig.SHARE) allKinds.filter { it.first != Store.TYPE_FEEDBACK } else allKinds
         val chips = mutableListOf<Pair<TextView, String>>()
         fun select(k: Triple<String, String, String>) {
             type = k.first
@@ -189,6 +191,7 @@ class MainActivity : Activity() {
             Thread { Store.cleanup(applicationContext) }.start()
             Rates.refresh(this)
             Feedback.flush(this)
+            Backup.sync(this)
             UpdateChecker.check(this)
         }
     }
@@ -736,6 +739,7 @@ class MainActivity : Activity() {
         }
         Store.save(this, textToSave, audioFile, type, amount, origCur, origAmt, rate)
         if (type == Store.TYPE_FEEDBACK || type == Store.TYPE_NOTE) Feedback.flush(this)
+        Backup.sync(this)
         saved = true
         Toast.makeText(this, "נשמר ✓", Toast.LENGTH_SHORT).show()
         finish()

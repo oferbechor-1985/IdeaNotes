@@ -21,9 +21,12 @@ import java.net.URL
  */
 object UpdateChecker {
 
-    private const val API = "https://api.github.com/repos/oferbechor-1985/IdeaNotes/releases/latest"
+    // הגרסה האישית: ה-Release האחרון (build-N). גרסת ההפצה: ה-Release האחרון שמתחיל ב-share-
+    private val API = if (BuildConfig.SHARE) "https://api.github.com/repos/oferbechor-1985/IdeaNotes/releases?per_page=15"
+        else "https://api.github.com/repos/oferbechor-1985/IdeaNotes/releases/latest"
+    private val TAG = if (BuildConfig.SHARE) "share-" else "build-"
     private const val DL_PREFIX = "https://github.com/oferbechor-1985/IdeaNotes/releases/download/"
-    private const val ASSET = "IdeaNotes.apk"
+    private val ASSET = if (BuildConfig.SHARE) "IdeaNotes-share.apk" else "IdeaNotes.apk"
 
     private data class Release(val code: Long, val url: String)
 
@@ -51,8 +54,13 @@ object UpdateChecker {
         conn.setRequestProperty("User-Agent", "IdeaNotes-App")
         try {
             if (conn.responseCode != 200) return null
-            val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
-            val code = json.getString("tag_name").removePrefix("build-").toLongOrNull() ?: return null
+            val body = conn.inputStream.bufferedReader().use { it.readText() }
+            val json = if (BuildConfig.SHARE) {
+                val arr = org.json.JSONArray(body)
+                (0 until arr.length()).map { arr.getJSONObject(it) }
+                    .firstOrNull { it.getString("tag_name").startsWith(TAG) && !it.optBoolean("draft") } ?: return null
+            } else JSONObject(body)
+            val code = json.getString("tag_name").removePrefix(TAG).toLongOrNull() ?: return null
             val assets = json.getJSONArray("assets")
             for (i in 0 until assets.length()) {
                 val a = assets.getJSONObject(i)
