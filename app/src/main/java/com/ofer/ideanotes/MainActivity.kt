@@ -49,7 +49,7 @@ class MainActivity : Activity() {
     private val tick = object : Runnable {
         override fun run() {
             val s = (System.currentTimeMillis() - recStart) / 1000
-            status.text = "🔴 מקליט… %d:%02d".format(s / 60, s % 60)
+            status.text = "מקליט… %d:%02d".format(s / 60, s % 60)
             handler.postDelayed(this, 500)
         }
     }
@@ -223,15 +223,15 @@ class MainActivity : Activity() {
         if (t == AutoType.TYPE_MESSAGE) {
             when {
                 raw.isBlank() -> {
-                    if (auto) preview.text = "⚠ כתוב: הודעה לשם, ואז את ההודעה$fb" else preview.visibility = View.GONE
+                    if (auto) preview.text = "כתוב: הודעה לשם, ואז את ההודעה$fb" else preview.visibility = View.GONE
                 }
                 !Contacts.hasPermission(this) ->
-                    preview.text = "💬 הודעה בווטסאפ  ·  בשמירה תתבקש הרשאה לאנשי קשר"
+                    preview.text = "הודעה בווטסאפ  ·  בשמירה תתבקש הרשאה לאנשי קשר"
                 else -> {
                     val r = Contacts.resolve(this, raw)
-                    preview.text = if (r == null) "⚠ לא נמצא איש קשר, בשמירה תוכל לבחור ולהגדיר כינוי"
-                    else "💬 " + r.name + (if (r.numbers.size > 1) " (ועוד " + (r.numbers.size - 1) + " מספרים)" else "") +
-                        "  ·  " + r.body.take(50) + (if (AutoSend.enabled(this)) "  ·  ⚡ יישלח אוטומטית" else "")
+                    preview.text = if (r == null) "לא נמצא איש קשר, בשמירה תוכל לבחור ולהגדיר כינוי"
+                    else "" + r.name + (if (r.numbers.size > 1) " (ועוד " + (r.numbers.size - 1) + " מספרים)" else "") +
+                        "  ·  " + r.body.take(50) + (if (AutoSend.enabled(this)) "  ·  יישלח אוטומטית" else "")
                 }
             }
             return
@@ -241,7 +241,7 @@ class MainActivity : Activity() {
                 preview.visibility = View.GONE
                 return
             }
-            preview.text = if (raw.isBlank()) "⚠ כתוב לאן לנווט אחרי המילה$fb" else "🚗 ניווט בוויז  ·  " + raw.take(60)
+            preview.text = if (raw.isBlank()) "כתוב לאן לנווט אחרי המילה$fb" else "ניווט בוויז  ·  " + raw.take(60)
             return
         }
         if (t == AutoType.TYPE_SEARCH) {
@@ -249,41 +249,41 @@ class MainActivity : Activity() {
                 preview.visibility = View.GONE
                 return
             }
-            preview.text = if (raw.isBlank()) "⚠ כתוב מה לחפש אחרי המילה$fb" else "🔍 חיפוש בגוגל  ·  " + raw.take(60)
+            preview.text = if (raw.isBlank()) "כתוב מה לחפש אחרי המילה$fb" else "חיפוש בגוגל  ·  " + raw.take(60)
             return
         }
         if (t == Store.TYPE_FEEDBACK) {
-            preview.text = if (raw.isBlank()) "⚠ אין טקסט אחרי המילה$fb" else "🛠 שיפור לאפליקציה  ·  " + raw.take(60)
+            preview.text = if (raw.isBlank()) "אין טקסט אחרי המילה$fb" else "שיפור לאפליקציה  ·  " + raw.take(60)
             return
         }
         if (t == Store.TYPE_ALARM) {
             val r = AlarmParser.parse(raw, LocalDateTime.now())
             val a = r.alarm
             preview.text = when {
-                raw.isBlank() -> if (auto) "⚠ חסר תוכן$fb" else ""
-                a != null -> "⏰ " + a.describe() + "  ·  " + a.message
-                else -> "⚠ " + (r.error ?: "") + fb
+                raw.isBlank() -> if (auto) "חסר תוכן$fb" else ""
+                a != null -> "" + a.describe() + "  ·  " + a.message
+                else -> "" + (r.error ?: "") + fb
             }
             return
         }
         if (t == Store.TYPE_EVENT) {
             val e = EventParser.parse(raw, LocalDateTime.now())
             preview.text = when {
-                raw.isBlank() -> if (auto) "⚠ חסר תוכן$fb" else ""
-                e == null -> "⚠ לא זיהיתי תאריך או שעה$fb"
-                else -> "📅 " + describe(e) + "  ·  " + e.title
+                raw.isBlank() -> if (auto) "חסר תוכן$fb" else ""
+                e == null -> "לא זיהיתי תאריך או שעה$fb"
+                else -> "" + describe(e) + "  ·  " + e.title
             }
             return
         }
         val p = Expense.parse(raw)
         preview.text = when {
-            raw.isBlank() -> if (auto) "⚠ חסר תוכן$fb" else ""
-            p == null -> "⚠ לא זיהיתי סכום$fb"
+            raw.isBlank() -> if (auto) "חסר תוכן$fb" else ""
+            p == null -> "לא זיהיתי סכום$fb"
             else -> {
                 val rate = Rates.ilsPer(this, p.currency)
                 val ils = if (rate != null) Store.money(p.amount * rate) else "אין שער המרה"
                 val orig = if (p.currency != "ILS") String.format(Locale.US, "  (%.2f %s)", p.amount, p.currency) else ""
-                "💸 $ils$orig  ·  " + p.description.ifEmpty { "ללא פירוט" }
+                "$ils$orig  ·  " + p.description.ifEmpty { "ללא פירוט" }
             }
         }
     }
@@ -333,7 +333,7 @@ class MainActivity : Activity() {
         recorder = null
         try {
             r.stop()
-            status.text = "🎙 הקלטה מוכנה (תישמר עם ההערה)"
+            status.text = "הקלטה מוכנה (תישמר עם ההערה)"
         } catch (e: RuntimeException) {
             // הקלטה קצרה מדי
             audioFile?.delete()
@@ -441,7 +441,7 @@ class MainActivity : Activity() {
     private fun pickContact(split: MessageParser.Split, auto: Boolean, candidates: List<Pair<String, String>>? = null) {
         fun load() = Contacts.all(this).map { Pick(it.first, it.first, it.second) }
         var all = load()
-        val shareRow = Pick("📤 קבוצה או צ'אט אחר (בוחרים בתוך ווטסאפ)", "", "")
+        val shareRow = Pick("קבוצה או צ'אט אחר (בוחרים בתוך ווטסאפ)", "", "")
         val said = MessageParser.nameVariants(split.name).last()
         val initial = listOf(shareRow) +
             (candidates?.map { Pick(it.first + "  ·  +" + it.second, it.first, it.second) } ?: all)
@@ -592,7 +592,7 @@ class MainActivity : Activity() {
         }
         Store.save(this, a.message, audioFile, Store.TYPE_ALARM, alarm = a.describe())
         saved = true
-        Toast.makeText(this, "⏰ ההתראה הוגדרה בשעון", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "ההתראה הוגדרה בשעון", Toast.LENGTH_SHORT).show()
         finish()
     }
 
@@ -650,7 +650,7 @@ class MainActivity : Activity() {
         Store.save(this, p.title, audioFile, Store.TYPE_EVENT, event = info)
         saved = true
         if (inserted) {
-            Toast.makeText(this, "נוסף ליומן ✓", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "נוסף ליומן ", Toast.LENGTH_SHORT).show()
         } else {
             Toast.makeText(this, "לא נוסף אוטומטית. פותח את היומן, לחץ שמור", Toast.LENGTH_LONG).show()
             try {
@@ -741,7 +741,7 @@ class MainActivity : Activity() {
         if (type == Store.TYPE_FEEDBACK || type == Store.TYPE_NOTE) Feedback.flush(this)
         Backup.sync(this)
         saved = true
-        Toast.makeText(this, "נשמר ✓", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "נשמר ", Toast.LENGTH_SHORT).show()
         finish()
     }
 

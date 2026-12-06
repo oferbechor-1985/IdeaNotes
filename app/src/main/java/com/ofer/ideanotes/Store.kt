@@ -40,25 +40,25 @@ object Store {
             if (isForeign()) String.format(Locale.US, "%.2f %s", origAmount ?: 0.0, origCurrency) else ""
 
         fun summary(): String {
-            val mic = if (audio != null) "  🎙" else ""
+            val mic = if (audio != null) "  ·  הקלטה" else ""
             val first = body.lineSequence().firstOrNull().orEmpty().take(80)
             val tagLine = tags.joinToString(" ") { "#$it" }
             val lines = when (type) {
                 TYPE_EXPENSE -> listOf(
-                    "💸 " + money(amount ?: 0.0) + (if (isForeign()) " (${foreignText()})" else "") +
+                    "" + money(amount ?: 0.0) + (if (isForeign()) " (${foreignText()})" else "") +
                         "  ·  " + date + mic,
                     first, tagLine
                 )
                 TYPE_FEEDBACK -> listOf(
-                    "🛠 שיפור  ·  " + date + mic + when (sent) { true -> "  ✓ נשלח"; false -> "  ⏳ ממתין לשליחה"; else -> "" },
+                    "שיפור  ·  " + date + mic + when (sent) { true -> "  נשלח"; false -> "  ממתין לשליחה"; else -> "" },
                     first
                 )
-                TYPE_ALARM -> listOf("⏰ " + (alarm ?: date) + mic, first)
+                TYPE_ALARM -> listOf("" + (alarm ?: date) + mic, first)
                 TYPE_EVENT -> listOf(
-                    "📅 " + (event?.start ?: date) + (if (event?.inCalendar == false) "  (לא נוסף ליומן)" else "") + mic,
+                    "" + (event?.start ?: date) + (if (event?.inCalendar == false) "  (לא נוסף ליומן)" else "") + mic,
                     first
                 )
-                else -> listOf(date + mic + when (sent) { true -> "  ✓ נשלח"; false -> "  ⏳ ממתין לשליחה"; else -> "" }, tagLine, first)
+                else -> listOf(date + mic + when (sent) { true -> "  נשלח"; false -> "  ממתין לשליחה"; else -> "" }, tagLine, first)
             }
             return lines.filter { it.isNotBlank() }.joinToString("\n")
         }

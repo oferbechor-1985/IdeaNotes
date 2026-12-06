@@ -107,7 +107,7 @@ class NotesActivity : Activity() {
 
         if (BuildConfig.SHARE) {
             val backupBtn = Button(this).apply { setOnClickListener { showBackup() } }
-            backupBtn.text = if (Backup.enabled(this)) "גיבוי לתיקייה: פעיל ✓" else "גיבוי הערות לתיקייה"
+            backupBtn.text = if (Backup.enabled(this)) "גיבוי לתיקייה: פעיל " else "גיבוי הערות לתיקייה"
             Ui.button(backupBtn, Ui.WHITE, 14f, 44, 0)
             root.addView(backupBtn, LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -290,13 +290,13 @@ class NotesActivity : Activity() {
             }
             sb.append("\n\n")
         }
-        if (n.type == Store.TYPE_FEEDBACK) sb.append("🛠 שיפור לאפליקציה\n\n")
+        if (n.type == Store.TYPE_FEEDBACK) sb.append("שיפור לאפליקציה\n\n")
         n.event?.let { e ->
-            sb.append("📅 ").append(e.start)
+            sb.append("").append(e.start)
             if (e.allDay) sb.append(" (כל היום)")
-            sb.append("\n").append(if (e.inCalendar) "נוסף ליומן Google ✓" else "לא נוסף ליומן").append("\n\n")
+            sb.append("\n").append(if (e.inCalendar) "נוסף ליומן Google " else "לא נוסף ליומן").append("\n\n")
         }
-        n.alarm?.let { sb.append("⏰ ").append(it).append("\n\n") }
+        n.alarm?.let { sb.append("").append(it).append("\n\n") }
         if (n.tags.isNotEmpty()) sb.append(n.tags.joinToString(" ") { "#$it" }).append("\n\n")
         sb.append(n.body)
 
@@ -305,7 +305,7 @@ class NotesActivity : Activity() {
             .setMessage(sb.toString())
             .setPositiveButton("סגור", null)
             .setNegativeButton("מחק") { _, _ -> confirmDelete(n) }
-        if (n.audio != null) b.setNeutralButton("▶ נגן", null)
+        if (n.audio != null) b.setNeutralButton("נגן", null)
         val dlg = b.create()
         dlg.setOnDismissListener { stopPlayer() }
         dlg.show()
@@ -318,7 +318,7 @@ class NotesActivity : Activity() {
     private fun togglePlay(audio: File, btn: Button) {
         if (player != null) {
             stopPlayer()
-            btn.text = "▶ נגן"
+            btn.text = "נגן"
             return
         }
         try {
@@ -327,11 +327,11 @@ class NotesActivity : Activity() {
                 prepare()
                 setOnCompletionListener {
                     stopPlayer()
-                    btn.text = "▶ נגן"
+                    btn.text = "נגן"
                 }
                 start()
             }
-            btn.text = "⏹ עצור"
+            btn.text = "עצור"
         } catch (e: Exception) {
             stopPlayer()
             Toast.makeText(this, "לא ניתן לנגן את ההקלטה", Toast.LENGTH_SHORT).show()
