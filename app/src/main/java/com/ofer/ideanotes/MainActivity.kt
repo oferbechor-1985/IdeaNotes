@@ -166,14 +166,14 @@ class MainActivity : Activity() {
         status = TextView(this).apply { setPadding(0, dp(6), 0, dp(6)); setTextColor(Ui.INK) }
         root.addView(status)
 
-        recBtn = button("🎙 הקלט") { toggleRecording() }
-        val dictBtn = button("🗣 הכתבה") { dictate() }
+        recBtn = button("הקלט") { toggleRecording() }
+        val dictBtn = button("הכתבה") { dictate() }
         val row1 = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         val lp = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) }
         Ui.button(recBtn, Ui.CORAL)
-        Ui.button(dictBtn, Ui.SKY)
-        row1.addView(recBtn, lp)
-        row1.addView(dictBtn, lp)
+        Ui.button(dictBtn, Ui.SKY, 20f, 68, 5)
+        row1.addView(recBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        row1.addView(dictBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         root.addView(row1)
 
         val saveBtn = button("שמור") { save() }
@@ -318,7 +318,7 @@ class MainActivity : Activity() {
             recorder = r
             audioFile = f
             recStart = System.currentTimeMillis()
-            recBtn.text = "⏹ עצור"
+            recBtn.text = "עצור"
             handler.post(tick)
         } catch (e: Exception) {
             f.delete()
@@ -341,7 +341,7 @@ class MainActivity : Activity() {
             status.text = ""
         }
         r.release()
-        recBtn.text = if (audioFile != null) "🎙 הקלט מחדש" else "🎙 הקלט"
+        recBtn.text = if (audioFile != null) "הקלט מחדש" else "הקלט"
     }
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
