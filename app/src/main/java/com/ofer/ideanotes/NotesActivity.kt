@@ -57,7 +57,7 @@ class NotesActivity : Activity() {
             Store.TYPE_EVENT to "אירועים",
             Store.TYPE_ALARM to "התראות",
             Store.TYPE_FEEDBACK to "שיפורים"
-        ).filter { !(BuildConfig.SHARE && it.first == Store.TYPE_FEEDBACK) }
+        )
         for ((type, label) in options) {
             val b = Button(this).apply {
                 text = label

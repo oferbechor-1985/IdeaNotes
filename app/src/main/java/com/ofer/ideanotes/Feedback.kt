@@ -15,12 +15,11 @@ import java.util.Locale
 object Feedback {
 
     private const val URL_WORKER = "https://brush-feedback.ofer-bechor.workers.dev"
-    private const val APP_KEY = "8dc5bbbd647f35e6f81e7453b068c148"
+    private val APP_KEY = if (BuildConfig.SHARE) "7d250b34eef27859e09feb3bf99d7ad5" else "8dc5bbbd647f35e6f81e7453b068c148"
     private val lock = Any()
 
     /** שולח ברקע את כל הערות השיפור הממתינות. כל כשל נבלע; ננסה שוב בפעם הבאה. */
     fun flush(context: Context) {
-        if (BuildConfig.SHARE) return // גרסת הפצה: שום דבר לא נשלח החוצה
         val c = context.applicationContext
         Thread {
             synchronized(lock) {

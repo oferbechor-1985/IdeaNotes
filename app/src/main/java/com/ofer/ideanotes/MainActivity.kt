@@ -95,13 +95,12 @@ class MainActivity : Activity() {
             Triple(Store.TYPE_EXPENSE, "הוצאה", "למשל: 30 שקל עבור שוארמה / 10 דולר עבור קפה"),
             Triple(Store.TYPE_EVENT, "אירוע", "למשל: מחר ב-16:00 פגישה עם דנה"),
             Triple(Store.TYPE_ALARM, "התראה", "למשל: כל יום ב-9 בבוקר לקחת תרופה / מחר ב-8 להתקשר לרופא"),
-            Triple(Store.TYPE_FEEDBACK, "שיפור", "מה לתקן או לשפר באפליקציה?"),
+            Triple(Store.TYPE_FEEDBACK, "שיפור", if (BuildConfig.SHARE) "מה לתקן או לשפר? ההודעה נשלחת למפתח האפליקציה, אל תכתוב בה מידע פרטי" else "מה לתקן או לשפר באפליקציה?"),
             Triple(AutoType.TYPE_SEARCH, "חיפוש", "מה לחפש בגוגל? (לא נשמר)"),
             Triple(AutoType.TYPE_MESSAGE, "הודעה", "הודעה בווטסאפ: לאמא, תבואי בשלוש"),
             Triple(AutoType.TYPE_NAVIGATE, "ניווט", "לאן לנווט בוויז? (לא נשמר)")
         )
-        // בגרסת ההפצה אין "שיפור" (אין לאן לשלוח)
-        val kinds = if (BuildConfig.SHARE) allKinds.filter { it.first != Store.TYPE_FEEDBACK } else allKinds
+        val kinds = allKinds
         val chips = mutableListOf<Pair<TextView, String>>()
         fun select(k: Triple<String, String, String>) {
             type = k.first
@@ -254,6 +253,7 @@ class MainActivity : Activity() {
         }
         if (t == Store.TYPE_FEEDBACK) {
             preview.text = if (raw.isBlank()) "אין טקסט אחרי המילה$fb" else "שיפור לאפליקציה  ·  " + raw.take(60)
+            if (BuildConfig.SHARE) preview.text = preview.text.toString() + "\nההודעה נשלחת למפתח האפליקציה. אל תכתוב בה מידע פרטי."
             return
         }
         if (t == Store.TYPE_ALARM) {
@@ -680,6 +680,18 @@ class MainActivity : Activity() {
             if (!ok) {
                 type = Store.TYPE_NOTE
                 text = original
+            }
+        }
+        if (BuildConfig.SHARE && type == Store.TYPE_FEEDBACK) {
+            val prefs = getSharedPreferences("ui", MODE_PRIVATE)
+            if (!prefs.getBoolean("feedback_ok", false)) {
+                android.app.AlertDialog.Builder(this)
+                    .setTitle("שליחת משוב")
+                    .setMessage("הודעת שיפור נשלחת אל מפתח האפליקציה, ולא נשארת רק אצלך.\n\nאל תכתוב בה מידע פרטי: שמות, טלפונים, סיסמאות או פרטים אישיים.\n\nאפשר לשלוח עד 7 הודעות ביום.")
+                    .setPositiveButton("הבנתי, שלח") { _, _ -> prefs.edit().putBoolean("feedback_ok", true).apply(); save() }
+                    .setNegativeButton("ביטול", null)
+                    .show()
+                return
             }
         }
         if (type == AutoType.TYPE_MESSAGE) {
