@@ -15,6 +15,9 @@ object AutoType {
     /** ניווט בוויז: גם לא נשמר, רק פותח את ויז על היעד. */
     const val TYPE_NAVIGATE = "navigate"
 
+    /** שיר בספוטיפיי: גם לא נשמר, רק מחפש ומפעיל. */
+    const val TYPE_SONG = "song"
+
     data class Detected(val type: String, val rest: String)
 
     private val saveCmd = Regex("^(.*?)(?:^|[\\s,.\\-])(?:שמור|תשמור|לשמור)[\\s.!]*$", RegexOption.DOT_MATCHES_ALL)
@@ -34,7 +37,10 @@ object AutoType {
         "חיפוש" to TYPE_SEARCH,
         "הודעה" to TYPE_MESSAGE,
         "ניווט" to TYPE_NAVIGATE,
-        "נווט" to TYPE_NAVIGATE
+        "נווט" to TYPE_NAVIGATE,
+        "שיר" to TYPE_SONG,
+        "נגן" to TYPE_SONG,
+        "ספוטיפיי" to TYPE_SONG
     )
 
     // אחרי המילה חייב לבוא מפריד (פסיק, נקודתיים, מקף, רווח) או סוף הטקסט

@@ -98,7 +98,8 @@ class MainActivity : Activity() {
             Triple(Store.TYPE_FEEDBACK, "שיפור", if (BuildConfig.SHARE) "מה לתקן או לשפר? ההודעה נשלחת למפתח האפליקציה, אל תכתוב בה מידע פרטי" else "מה לתקן או לשפר באפליקציה?"),
             Triple(AutoType.TYPE_SEARCH, "חיפוש", "מה לחפש בגוגל? (לא נשמר)"),
             Triple(AutoType.TYPE_MESSAGE, "הודעה", "הודעה בווטסאפ: לאמא, תבואי בשלוש"),
-            Triple(AutoType.TYPE_NAVIGATE, "ניווט", "לאן לנווט בוויז? (לא נשמר)")
+            Triple(AutoType.TYPE_NAVIGATE, "ניווט", "לאן לנווט בוויז? (לא נשמר)"),
+            Triple(AutoType.TYPE_SONG, "שיר", "איזה שיר לנגן בספוטיפיי? (לא נשמר)")
         )
         val kinds = allKinds
         val chips = mutableListOf<Pair<TextView, String>>()
@@ -108,7 +109,7 @@ class MainActivity : Activity() {
             for ((tv, t) in chips) Ui.chip(tv, t == type)
             updatePreview()
         }
-        // שתי שורות (4 + 3), עמודות שוות
+        // שתי שורות (5 + 4), עמודות שוות
         val chipGrid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         val chipRows = listOf(
             LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL },
@@ -122,7 +123,7 @@ class MainActivity : Activity() {
                 setOnClickListener { select(k) }
             }
             chips.add(tv to k.first)
-            chipRows[if (idx < 4) 0 else 1].addView(tv, LinearLayout.LayoutParams(
+            chipRows[if (idx < (kinds.size + 1) / 2) 0 else 1].addView(tv, LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f
             ).apply { setMargins(dp(4), dp(4), dp(4), dp(6)) })
         }
@@ -214,7 +215,7 @@ class MainActivity : Activity() {
         val (t, raw) = effective()
         val auto = type == Store.TYPE_NOTE && t != Store.TYPE_NOTE
         val fb = if (auto) " (תישמר כהערה רגילה)" else ""
-        if (t != Store.TYPE_EXPENSE && t != Store.TYPE_EVENT && t != Store.TYPE_ALARM && !(auto && t == Store.TYPE_FEEDBACK) && t != AutoType.TYPE_SEARCH && t != AutoType.TYPE_MESSAGE && t != AutoType.TYPE_NAVIGATE) {
+        if (t != Store.TYPE_EXPENSE && t != Store.TYPE_EVENT && t != Store.TYPE_ALARM && !(auto && t == Store.TYPE_FEEDBACK) && t != AutoType.TYPE_SEARCH && t != AutoType.TYPE_MESSAGE && t != AutoType.TYPE_NAVIGATE && t != AutoType.TYPE_SONG) {
             preview.visibility = View.GONE
             return
         }
@@ -233,6 +234,14 @@ class MainActivity : Activity() {
                         "  ·  " + r.body.take(50) + (if (AutoSend.enabled(this)) "  ·  יישלח אוטומטית" else "")
                 }
             }
+            return
+        }
+        if (t == AutoType.TYPE_SONG) {
+            if (raw.isBlank() && !auto) {
+                preview.visibility = View.GONE
+                return
+            }
+            preview.text = if (raw.isBlank()) "כתוב שם שיר אחרי המילה$fb" else "ספוטיפיי  ·  " + raw.take(60)
             return
         }
         if (t == AutoType.TYPE_NAVIGATE) {
@@ -558,6 +567,31 @@ class MainActivity : Activity() {
         finish() // לא נשמר, וגם הקלטה שלא נשמרה נמחקת ב-onDestroy
     }
 
+    // ---------- שיר בספוטיפיי (לא נשמר) ----------
+
+    /** מבקש מספוטיפיי לחפש ולנגן; אם זה לא עובד, פותח את החיפוש שלו; ואם הוא לא מותקן, את האתר. */
+    private fun playSong(query: String) {
+        val q = query.trim()
+        val tries = listOf(
+            Intent(android.provider.MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH)
+                .setPackage("com.spotify.music")
+                .putExtra(android.provider.MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*")
+                .putExtra(android.app.SearchManager.QUERY, q),
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("spotify:search:" + android.net.Uri.encode(q))).setPackage("com.spotify.music"),
+            Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://open.spotify.com/search/" + android.net.Uri.encode(q)))
+        )
+        for (i in tries) {
+            try {
+                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                finish()
+                return
+            } catch (e: Exception) {
+                // ננסה את הבא
+            }
+        }
+        Toast.makeText(this, "לא הצלחתי לפתוח את ספוטיפיי", Toast.LENGTH_LONG).show()
+    }
+
     // ---------- ניווט בוויז (לא נשמר) ----------
 
     private fun navigate(place: String) {
@@ -696,6 +730,14 @@ class MainActivity : Activity() {
         }
         if (type == AutoType.TYPE_MESSAGE) {
             sendMessage(text, this.type == Store.TYPE_NOTE)
+            return
+        }
+        if (type == AutoType.TYPE_SONG) {
+            if (text.isEmpty()) {
+                Toast.makeText(this, "כתוב שם שיר", Toast.LENGTH_SHORT).show()
+                return
+            }
+            playSong(text)
             return
         }
         if (type == AutoType.TYPE_NAVIGATE) {
