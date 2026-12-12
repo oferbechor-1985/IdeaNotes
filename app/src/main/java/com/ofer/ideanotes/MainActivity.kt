@@ -174,6 +174,19 @@ class MainActivity : Activity() {
         Ui.button(dictBtn, Ui.SKY, 20f, 68, 5)
         row1.addView(recBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         row1.addView(dictBtn, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 2f).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
+        // שפת ההכתבה: עברית / אנגלית (נשמר)
+        val langBtn = Button(this)
+        fun langLabel() = if (dictLang() == "he-IL") "עב" else "EN"
+        langBtn.text = langLabel()
+        langBtn.contentDescription = "שפת הכתבה"
+        langBtn.setOnClickListener {
+            val next = if (dictLang() == "he-IL") "en-US" else "he-IL"
+            getSharedPreferences("ui", MODE_PRIVATE).edit().putString("dict_lang", next).apply()
+            langBtn.text = langLabel()
+            Toast.makeText(this, if (next == "he-IL") "הכתבה בעברית" else "הכתבה באנגלית (לשמירה אפשר לומר save)", Toast.LENGTH_SHORT).show()
+        }
+        Ui.button(langBtn, Ui.WHITE, 15f, 68, 5)
+        row1.addView(langBtn, LinearLayout.LayoutParams(dp(60), ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(dp(4), dp(4), dp(4), dp(4)) })
         root.addView(row1)
 
         val saveBtn = button("שמור") { save() }
@@ -379,13 +392,15 @@ class MainActivity : Activity() {
         }
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, "he-IL")
+            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, dictLang())
         try {
             startActivityForResult(i, 2)
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(this, "הכתבה קולית לא זמינה במכשיר", Toast.LENGTH_SHORT).show()
         }
     }
+
+    private fun dictLang() = getSharedPreferences("ui", MODE_PRIVATE).getString("dict_lang", "he-IL") ?: "he-IL"
 
     @Deprecated("Deprecated in Java")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

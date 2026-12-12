@@ -20,7 +20,7 @@ object AutoType {
 
     data class Detected(val type: String, val rest: String)
 
-    private val saveCmd = Regex("^(.*?)(?:^|[\\s,.\\-])(?:שמור|תשמור|לשמור)[\\s.!]*$", RegexOption.DOT_MATCHES_ALL)
+    private val saveCmd = Regex("^(.*?)(?:^|[\\s,.\\-])(?:שמור|תשמור|לשמור|save)[\\s.!]*$", setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.IGNORE_CASE))
 
     /** אם ההכתבה מסתיימת במילה "שמור": מחזיר את הטקסט בלעדיה (אפשר ריק). אחרת null. */
     fun stripSaveCommand(spoken: String): String? {
